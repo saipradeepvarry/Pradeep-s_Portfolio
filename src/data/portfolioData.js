@@ -1,3 +1,16 @@
+import profilePhotoLocal from "../assets/profile-photo.jpg";
+
+const RESUME_URL = "https://drive.google.com/file/d/1E8WHlBS5sxhpBQjFbDjUv4HbChDoWaf0/view?usp=drive_link";
+const PROFILE_PHOTO_URL = "https://drive.google.com/file/d/1q4KVgJA7xmh1Ow38wnxJ_MfHMeGZ2aQK/view?usp=drive_link";
+
+function extractGoogleDriveFileId(url) {
+  const match = /\/file\/d\/([^/]+)/.exec(url || "");
+  return match ? match[1] : null;
+}
+
+const resumeFileId = extractGoogleDriveFileId(RESUME_URL);
+const profilePhotoFileId = extractGoogleDriveFileId(PROFILE_PHOTO_URL);
+
 export const personalInfo = {
   name: "Sai Pradeep",
   firstName: "Sai",
@@ -5,14 +18,24 @@ export const personalInfo = {
   fullName: "SAI PRADEEP VARRI",
   title: "Full-Stack Web Developer",
   tagline: "Full-Stack Web Developer!!",
-  age: 22,
+  dateOfBirth: "2002-07-06", // 06 July 2002 (DD/MM/YYYY)
   phone: "+91 7997930250",
   email: "saipradeepvarry79979@gmail.com",
   city: "Srikakulam",
   location: "Chinna Bazar, Srikakulam, AP, INDIA",
   degree: "MCA",
-  profileImage: "https://res.cloudinary.com/djlhr4ycg/image/upload/v1759987121/Portfolio_pn87ve.jpg",
-  resumeLink: "https://drive.google.com/file/d/1UPezDDi20VJQfU3RI_s4TD58rA0nyLxb/view?usp=sharing",
+  profileImage: profilePhotoLocal,
+  profileImageLink: PROFILE_PHOTO_URL,
+  profileImageDriveUrl: profilePhotoFileId
+    ? `https://drive.google.com/thumbnail?id=${profilePhotoFileId}&sz=w1000`
+    : PROFILE_PHOTO_URL,
+  resumeLink: RESUME_URL,
+  resumeDownloadLink: resumeFileId
+    ? `https://drive.google.com/uc?export=download&id=${resumeFileId}`
+    : RESUME_URL,
+  resumePreviewLink: resumeFileId
+    ? `https://drive.google.com/file/d/${resumeFileId}/preview`
+    : null,
   mapEmbed: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3827.9791234135693!2d83.89888221417534!3d18.296174887473024!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a3b999c88d88af3%3A0x5a2d6cc2e856d2a5!2sChinna%20Bazar%2C%20Srikakulam%2C%20Andhra%20Pradesh%2C%20India!5e0!3m2!1sen!2sus!4v1695508656412!5m2!1sen!2sus",
 };
 
@@ -24,6 +47,71 @@ export const socialLinks = {
 };
 
 export const aboutMe = `Self-motivated and results-driven professional with a passion for exceeding expectations. With a solid background in Fullstack Development, I have consistently demonstrated strong analytical and problem-solving skills, coupled with a proactive approach to project management. I thrive in fast-paced environments and have a proven ability to adapt to changing priorities while delivering high-quality results. Committed to continuous learning and professional growth.`;
+
+export const experiences = [
+  {
+    id: "trinet-associate-analyst",
+    company: "TriNet",
+    logoKey: "trinet",
+    position: "Associate Analyst",
+    employmentType: "Full-time",
+    location: "Hyderabad, Telangana, India",
+    workMode: "On-site",
+    startDate: "2026-04",
+    endDate: null,
+    description:
+      "Working as an Associate Analyst at TriNet, supporting Benefits and Retirement Services operations, handling business processes, analyzing information, and collaborating with cross-functional teams while continuously learning and growing in a professional environment.",
+    skills: [
+      "Analytical Support",
+      "Business Operations",
+      "Retirement Services",
+      "Benefits Administration",
+      "Problem Solving",
+      "Cross-functional Collaboration",
+    ],
+  },
+  {
+    id: "finallayer-project-support-extern",
+    company: "FinalLayer",
+    logoKey: "finallayer",
+    position: "Project Support Extern",
+    employmentType: "Freelance",
+    location: "Remote",
+    workMode: null,
+    startDate: "2025-10",
+    endDate: "2025-12",
+    description:
+      "Contributed to the successful execution and management of ongoing projects by assisting with project planning, coordination, documentation, and organizational activities. Supported project workflows and ensured effective communication and task management.",
+    skills: [
+      "Project Coordination",
+      "Communication",
+      "Documentation",
+      "Project Management",
+      "Team Collaboration",
+    ],
+  },
+  {
+    id: "explorers-frontend-developer",
+    company: "Explorers Company Private Limited",
+    logoKey: "explorers",
+    position: "Frontend Web Developer",
+    employmentType: "Internship",
+    location: "Hyderabad, Telangana, India",
+    workMode: "Remote",
+    startDate: "2024-05",
+    endDate: "2024-08",
+    description:
+      "Developed and maintained user-friendly web applications using HTML, CSS, JavaScript, and React. Collaborated with designers and backend developers to implement responsive layouts, interactive components, and intuitive user interfaces.",
+    skills: [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "React",
+      "Responsive Web Design",
+      "Frontend Development",
+    ],
+  },
+];
 
 export const skills = [
   { name: "HTML", level: 100 },
@@ -73,15 +161,18 @@ export const education = [
 export const trainings = [
   {
     title: "Full Stack Development",
-    period: "Ongoing",
+    period: "2021 – 2024",
+    featured: true,
+    badge: "Core Program",
     institution: "NxTWave Training Program",
     description: [
-      "Enrolled in an immersive Full Stack Development course at NxTWave, designed to build expertise in frontend and backend technologies.",
-      "Acquired hands-on experience with technologies such as HTML, CSS, JavaScript, React.js, Node.js.",
+      "Completed an immersive Full Stack Development program at NxTWave, building end-to-end expertise across frontend and backend technologies.",
+      "Acquired hands-on experience with technologies such as HTML, CSS, JavaScript, React.js, and Node.js.",
       "Worked on real-world projects, including developing responsive web applications and integrating APIs, to strengthen my practical skills.",
       "Gained proficiency in modern development tools and frameworks, including Git, Postman, and Docker.",
       "Engaged in collaborative coding exercises and problem-solving sessions to enhance my teamwork and debugging abilities.",
     ],
+    tags: ["HTML", "CSS", "JavaScript", "React.js", "Node.js", "Git", "Postman", "Docker"],
   },
   {
     title: "Cyber Security",

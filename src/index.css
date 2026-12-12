@@ -38,4 +38,13 @@
       12px 12px 24px rgba(0, 0, 0, 0.5),
       -12px -12px 24px rgba(255, 255, 255, 0.05);
   }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }

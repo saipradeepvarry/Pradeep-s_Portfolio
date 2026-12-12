@@ -1,7 +1,29 @@
-import { motion } from 'framer-motion';
-import { education, trainings } from '../data/portfolioData';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  FaBriefcase,
+  FaCalendarAlt,
+  FaDownload,
+  FaExternalLinkAlt,
+  FaEye,
+  FaEyeSlash,
+  FaFileAlt,
+  FaGraduationCap,
+  FaLaptopCode,
+  FaStar,
+} from 'react-icons/fa';
+import { education, experiences, personalInfo, trainings } from '../data/portfolioData';
+import { calculateTotalExperience } from '../utils/dateUtils';
+import { useCurrentDate } from '../hooks/useCurrentDate';
 
 const Resume = () => {
+  const [showPreview, setShowPreview] = useState(false);
+  const currentDate = useCurrentDate();
+  const totalExperience = calculateTotalExperience(experiences, currentDate);
+  const currentRole = experiences[0];
+  const latestEducation = education[0];
+  const coreTraining = trainings[0];
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -22,19 +44,94 @@ const Resume = () => {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const resumeHighlights = [
+    {
+      icon: FaBriefcase,
+      label: 'Current Role',
+      value: `${currentRole.position} · ${currentRole.company}`,
+      accent: 'from-orange-500 to-pink-500',
+    },
+    {
+      icon: FaCalendarAlt,
+      label: 'Total Experience',
+      value: totalExperience.formatted,
+      accent: 'from-emerald-500 to-teal-500',
+    },
+    {
+      icon: FaGraduationCap,
+      label: 'Post Graduation',
+      value: `${personalInfo.degree} (${latestEducation.period})`,
+      accent: 'from-blue-500 to-indigo-500',
+    },
+    {
+      icon: FaLaptopCode,
+      label: 'Core Training',
+      value: `${coreTraining.title} (${coreTraining.period})`,
+      accent: 'from-pink-500 to-purple-500',
+    },
+  ];
+
   return (
-    <section id="resume" className="py-20 px-6 lg:px-20 bg-gray-50 dark:bg-gray-900">
+    <section id="resume" className="py-20 px-6 lg:px-20 bg-gray-50 dark:bg-gray-900 overflow-x-hidden">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
+          className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8"
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-            Resume
-          </h1>
-          <div className="w-32 h-1 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full mb-8"></div>
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+              Resume
+            </h1>
+            <div className="w-32 h-1 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full"></div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <motion.a
+              href={personalInfo.resumeLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-orange-500 to-pink-500 text-white font-semibold text-sm shadow-lg hover:shadow-orange-500/30 transition-all"
+            >
+              <FaFileAlt size={14} />
+              <span>View Resume</span>
+              <FaExternalLinkAlt size={11} />
+            </motion.a>
+
+            <motion.a
+              href={personalInfo.resumeDownloadLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700 hover:border-orange-400 dark:hover:border-orange-500 font-semibold text-sm shadow-sm transition-all"
+            >
+              <FaDownload size={13} className="text-orange-500" />
+              <span>Download PDF</span>
+            </motion.a>
+
+            {personalInfo.resumePreviewLink && (
+              <motion.button
+                type="button"
+                onClick={() => setShowPreview((prev) => !prev)}
+                aria-expanded={showPreview}
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border transition-all shadow-sm ${
+                  showPreview
+                    ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 border-transparent'
+                    : 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border-gray-200 dark:border-gray-700 hover:border-pink-400 dark:hover:border-pink-500'
+                }`}
+              >
+                {showPreview ? <FaEyeSlash size={14} /> : <FaEye size={14} className="text-pink-500" />}
+                <span>{showPreview ? 'Hide Preview' : 'Quick Preview'}</span>
+              </motion.button>
+            )}
+          </div>
         </motion.div>
 
         <motion.p
@@ -42,9 +139,9 @@ const Resume = () => {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 }}
-          className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed mb-12"
+          className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed mb-8"
         >
-          In my resume, I have incorporated a comprehensive section dedicated to "Studies, 
+          In my resume, I have incorporated a comprehensive section dedicated to &ldquo;Studies,
           <button
             type="button"
             onClick={() => scrollTo('certifications')}
@@ -60,8 +157,82 @@ const Resume = () => {
           >
             Projects
           </button>
-          , where I elaborated on the various proficiencies, certifications, and notable accomplishments I have acquired throughout my academic and professional journey. This section serves as a showcase of my competencies, validated expertise, and successful endeavors, demonstrating my capabilities and potential value to potential employers or academic institutions.
+          &rdquo;, where I elaborated on the various proficiencies, certifications, and notable accomplishments I have acquired throughout my academic and professional journey. This section serves as a showcase of my competencies, validated expertise, and successful endeavors, demonstrating my capabilities and potential value to potential employers or academic institutions.
         </motion.p>
+
+        {/* Resume Spotlight / Snapshot Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="mb-10 rounded-2xl bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 shadow-lg p-5 sm:p-6"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {resumeHighlights.map((item) => (
+              <div
+                key={item.label}
+                className="flex items-start gap-3.5 p-3.5 rounded-xl bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-700/70"
+              >
+                <div
+                  className={`w-10 h-10 rounded-xl bg-gradient-to-r ${item.accent} flex items-center justify-center text-white flex-shrink-0 shadow-sm`}
+                >
+                  <item.icon size={16} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                    {item.label}
+                  </p>
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white mt-0.5 leading-snug">
+                    {item.value}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <AnimatePresence initial={false}>
+            {showPreview && personalInfo.resumePreviewLink && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.3 }}
+                className="overflow-hidden"
+              >
+                <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-orange-500 to-pink-500"></span>
+                      <h2 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-white">
+                        Resume Document Preview — {personalInfo.fullName}
+                      </h2>
+                    </div>
+                    <a
+                      href={personalInfo.resumeLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-orange-500 hover:text-pink-500 transition-colors"
+                    >
+                      <span>Open Full Screen in Google Drive</span>
+                      <FaExternalLinkAlt size={11} />
+                    </a>
+                  </div>
+
+                  <div className="relative rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-900 h-[420px] sm:h-[560px]">
+                    <iframe
+                      title={`${personalInfo.fullName} Resume Preview`}
+                      src={personalInfo.resumePreviewLink}
+                      className="w-full h-full border-0"
+                      allow="autoplay"
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
 
         <div className="grid lg:grid-cols-2 gap-12">
           <motion.div
@@ -133,23 +304,52 @@ const Resume = () => {
             <div className="relative pl-8 border-l-2 border-pink-500 space-y-8">
               {trainings.map((t, idx) => (
                 <motion.div key={idx} variants={itemVariants} whileHover={{ x: 10 }} className="relative">
-                  <div className="absolute -left-10 top-0 w-4 h-4 rounded-full bg-pink-500 ring-4 ring-white dark:ring-gray-900"></div>
+                  <div
+                    className={`absolute -left-10 top-0 w-4 h-4 rounded-full ${
+                      t.featured
+                        ? 'bg-gradient-to-r from-orange-500 to-pink-500 ring-4 ring-orange-100 dark:ring-orange-950/70 shadow-md'
+                        : 'bg-pink-500 ring-4 ring-white dark:ring-gray-900'
+                    }`}
+                  ></div>
 
                   <motion.div
                     whileHover={{ scale: 1.02 }}
-                    className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg hover:shadow-2xl transition-all border border-gray-100 dark:border-gray-700"
+                    className={`relative overflow-hidden bg-white dark:bg-gray-800 rounded-xl p-6 transition-all ${
+                      t.featured
+                        ? 'border-2 border-orange-400/70 dark:border-orange-500/50 shadow-xl shadow-orange-500/10 hover:shadow-2xl hover:shadow-orange-500/15'
+                        : 'border border-gray-100 dark:border-gray-700 shadow-lg hover:shadow-2xl'
+                    }`}
                   >
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                      {t.title}
-                    </h3>
+                    {t.featured && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-pink-500 to-purple-500"
+                      />
+                    )}
 
-                    <div className="flex items-center gap-3 mb-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                        {t.title}
+                      </h3>
+
+                      {t.badge && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-sm">
+                          <FaStar size={10} />
+                          {t.badge}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5 mb-3">
                       <motion.span
                         whileHover={{ scale: 1.05 }}
-                        animate={{ scale: [1, 1.03, 1] }}
-                        transition={{ duration: 2, repeat: Infinity }}
-                        className="inline-block px-4 py-1 bg-gradient-to-r from-green-400 to-emerald-500 text-white rounded-full text-sm font-semibold shadow-lg"
+                        className={`inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-sm font-semibold ${
+                          t.featured
+                            ? 'bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-md'
+                            : 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/50'
+                        }`}
                       >
+                        <FaCalendarAlt size={12} />
                         {t.period}
                       </motion.span>
 
@@ -158,7 +358,9 @@ const Resume = () => {
                       )}
 
                       {t.grade && (
-                        <span className="text-sm text-gray-600 dark:text-gray-400">• Grade: {t.grade}</span>
+                        <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                          • Grade: {t.grade}
+                        </span>
                       )}
                     </div>
 
@@ -176,11 +378,24 @@ const Resume = () => {
                           transition={{ delay: i * 0.05 }}
                           className="flex items-start gap-2 text-gray-600 dark:text-gray-400"
                         >
-                          <span className="text-pink-500 mt-1">•</span>
+                          <span className={`${t.featured ? 'text-orange-500' : 'text-pink-500'} mt-1`}>•</span>
                           <span>{item}</span>
                         </motion.li>
                       ))}
                     </ul>
+
+                    {t.tags && t.tags.length > 0 && (
+                      <div className="mt-5 pt-4 border-t border-gray-100 dark:border-gray-700/70 flex flex-wrap gap-2">
+                        {t.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-3 py-1 rounded-full text-xs font-medium bg-orange-50 text-orange-700 dark:bg-gray-700/80 dark:text-orange-300 border border-orange-200/70 dark:border-gray-600/70"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </motion.div>
                 </motion.div>
               ))}

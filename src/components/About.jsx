@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { FaAngleRight } from 'react-icons/fa';
 import { personalInfo, aboutMe } from '../data/portfolioData';
+import DynamicAge from './DynamicAge';
 
 const About = () => {
   const containerVariants = {
@@ -25,14 +26,14 @@ const About = () => {
       { label: 'City', value: personalInfo.city },
     ],
     [
-      { label: 'Age', value: personalInfo.age },
+      { label: 'Age', value: <DynamicAge dateOfBirth={personalInfo.dateOfBirth} /> },
       { label: 'Post Graduation', value: personalInfo.degree },
       { label: 'Email', value: personalInfo.email },
     ],
   ];
 
   return (
-    <section id="about" className="py-20 px-6 lg:px-20 bg-gray-50 dark:bg-gray-900">
+    <section id="about" className="py-20 px-6 lg:px-20 bg-white dark:bg-gray-800">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -73,20 +74,20 @@ const About = () => {
 
             <div className="grid md:grid-cols-2 gap-x-8 gap-y-4">
               {infoItems.map((column, colIndex) => (
-                <div key={colIndex} className="space-y-4">
+                <div key={colIndex} className="space-y-4 min-w-0">
                   {column.map((item, index) => (
                     <motion.div
                       key={index}
                       variants={itemVariants}
                       whileHover={{ x: 10 }}
-                      className="flex items-start gap-2"
+                      className="flex items-start gap-2 min-w-0"
                     >
                       <FaAngleRight className="text-orange-500 mt-1 flex-shrink-0" />
-                      <div className="text-gray-700 dark:text-gray-300">
+                      <div className="text-gray-700 dark:text-gray-300 min-w-0 break-words">
                         <strong className="font-semibold text-gray-900 dark:text-white">
                           {item.label}:
                         </strong>{' '}
-                        <span>{item.value}</span>
+                        <span className="[overflow-wrap:anywhere]">{item.value}</span>
                       </div>
                     </motion.div>
                   ))}

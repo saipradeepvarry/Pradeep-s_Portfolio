@@ -5,21 +5,29 @@ export const useActiveSection = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ['home', 'about', 'skills', 'resume', 'portfolio', 'contact'];
-      const scrollPos = window.scrollY + 100;
+      const sections = ['home', 'about', 'experience', 'skills', 'resume', 'portfolio', 'contact'];
+
+      const isAtBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      if (isAtBottom) {
+        setActiveSection('contact');
+        return;
+      }
+
+      const triggerOffset = Math.min(180, window.innerHeight * 0.3);
+      let current = sections[0];
 
       for (const section of sections) {
         const element = document.getElementById(section);
         if (element) {
-          const offsetTop = element.offsetTop;
-          const height = element.offsetHeight;
-
-          if (scrollPos >= offsetTop && scrollPos < offsetTop + height) {
-            setActiveSection(section);
-            break;
+          const rect = element.getBoundingClientRect();
+          if (rect.top <= triggerOffset) {
+            current = section;
           }
         }
       }
+
+      setActiveSection(current);
     };
 
     window.addEventListener('scroll', handleScroll);
