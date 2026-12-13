@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FaBriefcase,
@@ -6,11 +6,11 @@ import {
   FaDownload,
   FaExternalLinkAlt,
   FaEye,
-  FaEyeSlash,
   FaFileAlt,
   FaGraduationCap,
   FaLaptopCode,
   FaStar,
+  FaTimes,
 } from 'react-icons/fa';
 import { education, experiences, personalInfo, trainings } from '../data/portfolioData';
 import { calculateTotalExperience } from '../utils/dateUtils';
@@ -18,6 +18,19 @@ import { useCurrentDate } from '../hooks/useCurrentDate';
 
 const Resume = () => {
   const [showPreview, setShowPreview] = useState(false);
+  const [previewLoaded, setPreviewLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!showPreview) return undefined;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setShowPreview(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showPreview]);
   const currentDate = useCurrentDate();
   const totalExperience = calculateTotalExperience(experiences, currentDate);
   const currentRole = experiences[0];
@@ -72,7 +85,7 @@ const Resume = () => {
   ];
 
   return (
-    <section id="resume" className="py-20 px-6 lg:px-20 bg-gray-50 dark:bg-gray-900 overflow-x-hidden">
+    <section id="resume" className="py-16 md:py-20 px-4 sm:px-6 lg:px-10 xl:px-20 bg-gray-50 dark:bg-gray-900 overflow-x-hidden">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -117,18 +130,17 @@ const Resume = () => {
             {personalInfo.resumePreviewLink && (
               <motion.button
                 type="button"
-                onClick={() => setShowPreview((prev) => !prev)}
+                onClick={() => {
+                  setPreviewLoaded(false);
+                  setShowPreview(true);
+                }}
                 aria-expanded={showPreview}
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
-                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border transition-all shadow-sm ${
-                  showPreview
-                    ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 border-transparent'
-                    : 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border-gray-200 dark:border-gray-700 hover:border-pink-400 dark:hover:border-pink-500'
-                }`}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm border transition-all shadow-sm bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border-gray-200 dark:border-gray-700 hover:border-pink-400 dark:hover:border-pink-500"
               >
-                {showPreview ? <FaEyeSlash size={14} /> : <FaEye size={14} className="text-pink-500" />}
-                <span>{showPreview ? 'Hide Preview' : 'Quick Preview'}</span>
+                <FaEye size={14} className="text-pink-500" />
+                <span>Quick Preview</span>
               </motion.button>
             )}
           </div>
@@ -191,50 +203,117 @@ const Resume = () => {
             ))}
           </div>
 
-          <AnimatePresence initial={false}>
-            {showPreview && personalInfo.resumePreviewLink && (
+        </motion.div>
+
+        {/* Centered Quick Preview Modal (always visible on click + clear Close button) */}
+        <AnimatePresence>
+          {showPreview && personalInfo.resumePreviewLink && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowPreview(false)}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Resume Quick Preview"
+              className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+            >
               <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3 }}
-                className="overflow-hidden"
+                initial={{ opacity: 0, scale: 0.94, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: 16 }}
+                transition={{ duration: 0.2 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-4xl h-[86vh] flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-2xl"
               >
-                <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-                  <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-orange-500 to-pink-500"></span>
-                      <h2 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-white">
-                        Resume Document Preview — {personalInfo.fullName}
+                {/* Modal Top Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-8 h-8 rounded-lg bg-gradient-to-r from-orange-500 to-pink-500 text-white flex items-center justify-center flex-shrink-0">
+                      <FaFileAlt size={14} />
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white truncate">
+                        Resume Preview — {personalInfo.fullName}
                       </h2>
+                      <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                        Press Esc or Close to return
+                      </p>
                     </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <a
+                      href={personalInfo.resumeDownloadLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700 hover:border-orange-400 transition-colors"
+                    >
+                      <FaDownload size={11} className="text-orange-500" />
+                      <span className="hidden sm:inline">Download</span>
+                    </a>
+
                     <a
                       href={personalInfo.resumeLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-orange-500 hover:text-pink-500 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-sm"
                     >
-                      <span>Open Full Screen in Google Drive</span>
-                      <FaExternalLinkAlt size={11} />
+                      <span>Open in Drive</span>
+                      <FaExternalLinkAlt size={10} />
                     </a>
-                  </div>
 
-                  <div className="relative rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-900 h-[420px] sm:h-[560px]">
-                    <iframe
-                      title={`${personalInfo.fullName} Resume Preview`}
-                      src={personalInfo.resumePreviewLink}
-                      className="w-full h-full border-0"
-                      allow="autoplay"
-                      loading="lazy"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPreview(false)}
+                      aria-label="Close resume preview"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-200 hover:bg-red-500 text-gray-800 hover:text-white dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-red-600 transition-colors"
+                    >
+                      <FaTimes size={13} />
+                      <span>Close</span>
+                    </button>
                   </div>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+                {/* Modal Iframe Area */}
+                <div className="relative flex-1 bg-gray-100 dark:bg-gray-950">
+                  {!previewLoaded && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center pointer-events-none">
+                      <div className="w-10 h-10 rounded-full border-4 border-orange-500/30 border-t-orange-500 animate-spin" />
+                      <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                        Loading resume preview from Google Drive...
+                      </p>
+                    </div>
+                  )}
+
+                  <iframe
+                    title={`${personalInfo.fullName} Resume Preview`}
+                    src={personalInfo.resumePreviewLink}
+                    onLoad={() => setPreviewLoaded(true)}
+                    className="relative z-10 w-full h-full border-0"
+                    allow="autoplay"
+                  />
+                </div>
+
+                {/* Modal Footer Fallback */}
+                <div className="px-4 sm:px-6 py-2.5 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
+                  <span>
+                    If the preview stays blank due to browser cookie or Drive sharing settings, open it directly in Drive.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowPreview(false)}
+                    className="font-semibold text-orange-500 hover:text-pink-500"
+                  >
+                    Close Preview
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-10 xl:gap-12">
           <motion.div
             variants={containerVariants}
             initial="hidden"

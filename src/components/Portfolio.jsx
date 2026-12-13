@@ -10,8 +10,11 @@ import {
   FaAward,
   FaCertificate,
   FaExternalLinkAlt,
+  FaGithub,
   FaGlobe,
+  FaGraduationCap,
   FaRocket,
+  FaStar,
 } from 'react-icons/fa';
 import { certifications, projects } from '../data/portfolioData';
 
@@ -23,10 +26,8 @@ function extractHostname(url) {
   }
 }
 
-const PortfolioCard = ({ item, index, variant }) => {
+function useTilt3D(maxTilt = 10) {
   const cardRef = useRef(null);
-  const isCertification = variant === 'certification';
-
   const mouseX = useMotionValue(0.5);
   const mouseY = useMotionValue(0.5);
 
@@ -34,11 +35,10 @@ const PortfolioCard = ({ item, index, variant }) => {
   const smoothX = useSpring(mouseX, springConfig);
   const smoothY = useSpring(mouseY, springConfig);
 
-  const rotateX = useTransform(smoothY, [0, 1], [10, -10]);
-  const rotateY = useTransform(smoothX, [0, 1], [-10, 10]);
+  const rotateX = useTransform(smoothY, [0, 1], [maxTilt, -maxTilt]);
+  const rotateY = useTransform(smoothX, [0, 1], [-maxTilt, maxTilt]);
   const glareX = useTransform(smoothX, [0, 1], ['0%', '100%']);
   const glareY = useTransform(smoothY, [0, 1], ['0%', '100%']);
-
   const glareBackground = useMotionTemplate`radial-gradient(circle at ${glareX} ${glareY}, rgba(255, 255, 255, 0.28), transparent 62%)`;
 
   const handleMouseMove = (e) => {
@@ -54,6 +54,186 @@ const PortfolioCard = ({ item, index, variant }) => {
     mouseX.set(0.5);
     mouseY.set(0.5);
   };
+
+  return {
+    cardRef,
+    rotateX,
+    rotateY,
+    glareBackground,
+    handleMouseMove,
+    handleMouseLeave,
+  };
+}
+
+const FeaturedProjectCard = ({ item }) => {
+  const {
+    cardRef,
+    rotateX,
+    rotateY,
+    glareBackground,
+    handleMouseMove,
+    handleMouseLeave,
+  } = useTilt3D(5);
+  const hostname = extractHostname(item.link);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.55 }}
+      style={{ perspective: 1200 }}
+      className="mb-10"
+    >
+      <motion.div
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={{
+          rotateX,
+          rotateY,
+          transformStyle: 'preserve-3d',
+        }}
+        whileHover={{ y: -4 }}
+        transition={{ type: 'spring', stiffness: 240, damping: 22 }}
+        className="group relative rounded-2xl p-[1.5px] bg-gradient-to-br from-orange-500 via-pink-500 to-emerald-500 shadow-xl hover:shadow-2xl hover:shadow-orange-500/20 transition-shadow duration-300"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-1 rounded-2xl bg-gradient-to-r from-orange-500 via-pink-500 to-emerald-500 opacity-15 group-hover:opacity-25 blur-xl transition-opacity duration-500 -z-10"
+        />
+
+        <div className="relative rounded-[15px] overflow-hidden bg-white dark:bg-gray-900">
+          <motion.div
+            aria-hidden="true"
+            style={{ background: glareBackground }}
+            className="pointer-events-none absolute inset-0 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          />
+
+          <div className="grid md:grid-cols-12 items-stretch">
+            {/* Left: Compact Framed 3D Browser Showcase */}
+            <a
+              href={item.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${item.title} live application`}
+              className="md:col-span-5 flex flex-col bg-gray-100 dark:bg-gray-950 border-b md:border-b-0 md:border-r border-gray-200/80 dark:border-gray-800"
+            >
+              <div className="flex items-center justify-between gap-2 px-3 py-2 bg-gray-100/95 dark:bg-gray-800/95 border-b border-gray-200/80 dark:border-gray-700/80">
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <span className="w-2 h-2 rounded-full bg-rose-400" />
+                  <span className="w-2 h-2 rounded-full bg-amber-400" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                </div>
+                <div className="flex items-center gap-1.5 min-w-0 px-2.5 py-0.5 rounded-full bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-700 text-[11px] text-gray-500 dark:text-gray-400 truncate max-w-[75%]">
+                  <FaGlobe size={10} className="text-emerald-500 flex-shrink-0" />
+                  <span className="truncate">{hostname}</span>
+                </div>
+              </div>
+
+              <div className="relative flex-1 overflow-hidden aspect-video md:aspect-auto md:min-h-[210px] bg-[#07130d]">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent skew-x-12"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-gray-950/85 via-gray-900/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2.5 p-3">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-r from-orange-500 to-pink-500 text-white flex items-center justify-center shadow-lg">
+                    <FaExternalLinkAlt size={14} />
+                  </div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-white bg-white/15 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
+                    Launch {item.title}
+                  </span>
+                </div>
+              </div>
+            </a>
+
+            {/* Right: Compact MCA Major Project Details */}
+            <div className="md:col-span-7 p-4 sm:p-5 lg:p-6 flex flex-col justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-sm">
+                    <FaGraduationCap size={12} />
+                    <span>{item.badge || 'Featured Project'}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60">
+                    <FaStar size={9} />
+                    <span>Flagship AI App</span>
+                  </span>
+                </div>
+
+                <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white leading-tight">
+                  {item.title}
+                </h2>
+                {item.subtitle && (
+                  <p className="text-xs sm:text-sm font-semibold text-orange-600 dark:text-orange-400 mt-0.5">
+                    {item.subtitle}
+                  </p>
+                )}
+
+                <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed mt-2.5">
+                  {item.description}
+                </p>
+
+                {item.techStack && item.techStack.length > 0 && (
+                  <div className="mt-3.5 flex flex-wrap gap-1.5">
+                    {item.techStack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-orange-50 text-orange-700 dark:bg-gray-800 dark:text-orange-300 border border-orange-200/80 dark:border-gray-700"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-4 pt-3.5 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center gap-2.5">
+                <a
+                  href={item.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-orange-500 to-pink-500 text-white text-xs sm:text-sm font-semibold shadow-md hover:shadow-lg hover:shadow-orange-500/30 transition-all"
+                >
+                  <span>Launch Live App</span>
+                  <FaExternalLinkAlt size={10} />
+                </a>
+
+                {item.githubLink && (
+                  <a
+                    href={item.githubLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700 hover:border-orange-400 text-xs sm:text-sm font-semibold transition-all"
+                  >
+                    <FaGithub size={13} />
+                    <span>View Source</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
+
+const PortfolioCard = ({ item, index, variant }) => {
+  const isCertification = variant === 'certification';
+  const {
+    cardRef,
+    rotateX,
+    rotateY,
+    glareBackground,
+    handleMouseMove,
+    handleMouseLeave,
+  } = useTilt3D(10);
 
   const itemVariants = {
     hidden: { opacity: 0, y: 28, scale: 0.94 },
@@ -216,6 +396,9 @@ const PortfolioCard = ({ item, index, variant }) => {
 };
 
 const Portfolio = () => {
+  const featuredProjects = projects.filter((project) => project.featured);
+  const standardProjects = projects.filter((project) => !project.featured);
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -227,13 +410,13 @@ const Portfolio = () => {
   };
 
   return (
-    <section id="portfolio" className="py-20 px-6 lg:px-20 bg-white dark:bg-gray-800 overflow-x-hidden">
+    <section id="portfolio" className="py-16 md:py-20 px-4 sm:px-6 lg:px-10 xl:px-20 bg-white dark:bg-gray-800 overflow-x-hidden">
       <div className="max-w-7xl mx-auto">
         {/* Certifications Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.6 }}
           className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8"
         >
@@ -270,7 +453,7 @@ const Portfolio = () => {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.1 }}
-          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-20"
+          className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 xl:gap-8 mb-16 md:mb-20"
         >
           {certifications.map((cert, index) => (
             <PortfolioCard
@@ -286,7 +469,7 @@ const Portfolio = () => {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.6 }}
           className="mt-20 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8"
         >
@@ -317,14 +500,18 @@ const Portfolio = () => {
           user-friendly applications with clean code and seamless functionality.
         </motion.p>
 
+        {featuredProjects.map((project, index) => (
+          <FeaturedProjectCard key={project.title + index} item={project} />
+        ))}
+
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.1 }}
-          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8"
+          className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 xl:gap-8"
         >
-          {projects.map((project, index) => (
+          {standardProjects.map((project, index) => (
             <PortfolioCard
               key={project.title + index}
               item={project}

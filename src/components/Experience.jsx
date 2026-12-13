@@ -90,7 +90,7 @@ const Experience = () => {
   return (
     <section
       id="experience"
-      className="py-20 px-6 lg:px-20 bg-gray-50 dark:bg-gray-900"
+      className="py-16 md:py-20 px-4 sm:px-6 lg:px-10 xl:px-20 bg-gray-50 dark:bg-gray-900 overflow-x-hidden"
     >
       <div className="max-w-7xl mx-auto">
         <motion.div

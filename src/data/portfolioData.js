@@ -1,4 +1,5 @@
 import profilePhotoLocal from "../assets/profile-photo.jpg";
+import agroTechImage from "../assets/agrotech-ai.png";
 
 const RESUME_URL = "https://drive.google.com/file/d/1E8WHlBS5sxhpBQjFbDjUv4HbChDoWaf0/view?usp=drive_link";
 const PROFILE_PHOTO_URL = "https://drive.google.com/file/d/1q4KVgJA7xmh1Ow38wnxJ_MfHMeGZ2aQK/view?usp=drive_link";
@@ -114,14 +115,70 @@ export const experiences = [
 ];
 
 export const skills = [
-  { name: "HTML", level: 100 },
-  { name: "CSS", level: 100 },
-  { name: "JavaScript", level: 100 },
-  { name: "React js", level: 100 },
-  { name: "Node js", level: 100 },
-  { name: "Web Designing", level: 100 },
-  { name: "Python", level: 100 },
-  { name: "DBMS", level: 100 },
+  {
+    name: "HTML",
+    level: 98,
+    category: "Frontend",
+    iconKey: "html",
+    tagline: "Semantic markup & accessibility",
+    tier: "Expert",
+  },
+  {
+    name: "CSS",
+    level: 95,
+    category: "Frontend",
+    iconKey: "css",
+    tagline: "Responsive layouts & Tailwind CSS",
+    tier: "Expert",
+  },
+  {
+    name: "JavaScript",
+    level: 94,
+    category: "Frontend",
+    iconKey: "js",
+    tagline: "ES6+, async flows & DOM APIs",
+    tier: "Expert",
+  },
+  {
+    name: "React js",
+    level: 92,
+    category: "Frontend",
+    iconKey: "react",
+    tagline: "Hooks, components & Framer Motion",
+    tier: "Expert",
+  },
+  {
+    name: "Node js",
+    level: 88,
+    category: "Backend & DB",
+    iconKey: "node",
+    tagline: "REST APIs & Express backends",
+    tier: "Advanced",
+  },
+  {
+    name: "Web Designing",
+    level: 93,
+    category: "Design & Core",
+    iconKey: "design",
+    tagline: "Modern UI/UX & visual hierarchy",
+    tier: "Expert",
+  },
+  {
+    name: "Python",
+    level: 90,
+    category: "Design & Core",
+    iconKey: "python",
+    tagline: "Problem solving & scripting",
+    tier: "Expert",
+  },
+  {
+    name: "DBMS",
+    level: 89,
+    category: "Backend & DB",
+    iconKey: "dbms",
+    tagline: "SQL, MongoDB & schema design",
+    tier: "Advanced",
+  },
 ];
 
 export const education = [
@@ -134,6 +191,7 @@ export const education = [
       "Actively engaging in project-based learning and real-world applications of artificial intelligence and cloud computing.",
       "Selected as a member of the university's Technical Club, contributing to workshops and events on emerging technologies.",
       "Participating in hackathons and collaborative projects to enhance problem-solving and teamwork skills.",
+      "MCA Major Project — AgroTech AI: Built an AI-powered precision agriculture platform (React, Express, MongoDB Atlas, Google Gemini AI) with crop prediction, disease recognition, soil analysis, and task reminders.",
     ],
   },
   {
@@ -251,6 +309,26 @@ export const certifications = [
 ];
 
 export const projects = [
+  {
+    title: "AgroTech AI",
+    subtitle: "AI-Powered Precision Agriculture Platform",
+    badge: "MCA Major Project",
+    featured: true,
+    description:
+      "MCA Major Project delivering AI-driven crop recommendations, plant disease recognition, soil nutrient analysis, interactive soil lab mapping, automated irrigation & task reminders, and a Google Gemini agronomy assistant.",
+    techStack: [
+      "React",
+      "Vite",
+      "Express",
+      "MongoDB Atlas",
+      "Google Gemini AI",
+      "Tailwind CSS",
+      "Mapbox GL",
+    ],
+    image: agroTechImage,
+    link: "https://agrotech-ai-xi.vercel.app",
+    githubLink: "https://github.com/saipradeepvarry/AgroTech-AI",
+  },
   {
     title: "tourism course",
     image: "https://res.cloudinary.com/djlhr4ycg/image/upload/v1760075432/Screenshot_2025-10-10_111319_pdp0a9.png",

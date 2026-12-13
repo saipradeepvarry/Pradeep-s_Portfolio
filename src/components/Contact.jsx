@@ -140,7 +140,7 @@ const Contact = () => {
   return (
     <section
       id="contact"
-      className="relative pt-16 py-20 px-6 lg:px-20 bg-gray-50 dark:bg-gray-900 overflow-x-hidden"
+      className="relative pt-16 py-16 md:py-20 px-4 sm:px-6 lg:px-10 xl:px-20 bg-gray-50 dark:bg-gray-900 overflow-x-hidden"
     >
       {/* Subtle decorative ambient blobs */}
       <div
@@ -187,7 +187,7 @@ const Contact = () => {
           following channels:
         </motion.p>
 
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-stretch">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 lg:gap-10 xl:gap-12 items-stretch">
           {/* Contact Channel Cards */}
           <motion.div
             variants={containerVariants}
@@ -270,7 +270,7 @@ const Contact = () => {
               className="pointer-events-none absolute -inset-1 rounded-2xl bg-gradient-to-r from-orange-500 via-pink-500 to-purple-500 opacity-15 group-hover:opacity-25 blur-xl transition-opacity -z-10"
             />
 
-            <div className="relative flex-1 flex flex-col rounded-[15px] overflow-hidden bg-white dark:bg-gray-900">
+            <div className="relative isolate flex-1 flex flex-col rounded-[15px] overflow-hidden bg-white dark:bg-gray-900">
               {/* Top Location Bar (cleanly above map without covering Google Maps controls) */}
               <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white dark:bg-gray-900 border-b border-gray-200/80 dark:border-gray-800">
                 <div className="flex items-center gap-3 min-w-0">

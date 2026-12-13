@@ -21,7 +21,7 @@ function App() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setLoading(false);
-    }, 2000);
+    }, 3800);
 
     return () => clearTimeout(timer);
   }, []);
@@ -42,7 +42,7 @@ function App() {
           <Sidebar />
           <div className="lg:ml-80">
             <Navbar isDark={isDark} toggleDark={toggleDark} />
-            <main className="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+            <main className="bg-gray-50 dark:bg-gray-900 transition-colors duration-300 overflow-x-hidden">
               <Hero />
               <About />
               <Experience />
